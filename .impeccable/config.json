@@ -1,0 +1,26 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "design-system-font",
+        "value": "verdana",
+        "files": [
+          "app/api/tour/route.ts"
+        ],
+        "createdAt": "2026-12-20T15:25:04.114Z",
+        "reason": "Claude's triage: inline styles in the tour emails sent by app/api/tour/route.ts; email clients cannot load the site's Archivo web font, so web-safe fonts are required there"
+      },
+      {
+        "rule": "design-system-font",
+        "value": "georgia",
+        "files": [
+          "app/api/tour/route.ts"
+        ],
+        "createdAt": "2026-12-20T15:25:04.204Z",
+        "reason": "Claude's triage: inline styles in the tour emails sent by app/api/tour/route.ts; email clients cannot load the site's Archivo web font, so web-safe fonts are required there"
+      }
+    ]
+  }
+}
