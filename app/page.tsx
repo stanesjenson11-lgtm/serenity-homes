@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ContactPanel } from "@/components/ContactPanel";
-import { Halo } from "@/components/Halo";
+import { HomeFinder } from "@/components/HomeFinder";
 import { HomeStory } from "@/components/HomeStory";
 import { TourForm } from "@/components/TourForm";
 import { Arrow, Brackets, CTA, Plate, Title } from "@/components/ui";
@@ -33,87 +33,23 @@ export default function Home() {
         </div>
       </div>
 
-      {/* THE MOTTO: the hero, then the ring opens like a window onto a Serenity home. */}
+      {/* THE HERO: the home in a rounded frame with the menu in a tab cut into its top; the motto on the left, a finder at its foot. */}
       <section id="hero" className="hero" aria-labelledby="motto">
-        <canvas className="contours" data-tone="ink" aria-hidden="true" />
-
-        <div className="hero-window">
-          <Image src={photos.saraFlag.src} alt={photos.saraFlag.alt} fill sizes="100vw" placeholder="blur" preload />
-          <span className="hero-shade" aria-hidden="true" />
-          <div className="inside-ui dark">
-            <p className="display">
-              This is <br />
-              home<span className="accent">.</span>
-            </p>
-            <div className="inside-side">
-              <p className="lead">Four one-level family homes in the suburbs of Macomb County, each with up to six residents.</p>
-              <Link className="text-link" href="/our-homes" data-cursor="Homes">
-                See our homes
-                <Arrow />
-              </Link>
-            </div>
+        <div className="hero-frame">
+          <div className="hero-photo">
+            <Image src={photos.saraSpring.src} alt={photos.saraSpring.alt} fill sizes="100vw" placeholder="blur" preload />
           </div>
-        </div>
+          <div className="hero-wash" aria-hidden="true" />
+          <canvas className="contours" data-tone="ink" aria-hidden="true" />
 
-        <div className="hero-caption" aria-hidden="true">
-          <p className="display cap-title">
-            Care for those <br />
-            who once <br />
-            cared for us<span className="accent">.</span>
-          </p>
-          <p className="cap-body">{founders}</p>
-        </div>
+          <div className="hero-copy">
+            <h1 id="motto" className="hero-title" data-words>
+              {site.motto}
+            </h1>
+            <p className="hero-lead">Adult Foster Care family homes in Macomb County, Michigan, caring for seniors since {site.founded}.</p>
+          </div>
 
-        <div className="scene" aria-hidden="true">
-          <div className="seal-tilt">
-            <div className="seal">
-              <div className="seal-disc">
-                <div className="seal-disc-img">
-                  <Image src={photos.saraFlag.src} alt="" fill sizes="100vw" placeholder="blur" preload />
-                </div>
-              </div>
-              <Halo id="halo-hero" className="seal-ring" />
-            </div>
-          </div>
-        </div>
-
-        <div className="hero-ui">
-          <div className="hero-mid">
-            <div className="identity">
-              <p className="eyebrow muted">{site.name} · Macomb County, Michigan</p>
-              <h1 id="motto" className="display hero-title" data-words>
-                {site.motto}
-              </h1>
-              <p className="hero-tagline">{site.tagline}</p>
-              <p className="hero-lead">Adult Foster Care family homes, caring for seniors since {site.founded}.</p>
-            </div>
-            <div className="panels">
-              <a className="bpanel panel-link" href={`tel:${site.mobile.tel}`} data-cursor="Call">
-                <Brackets />
-                <p className="eyebrow accent">Any hour</p>
-                <dl>
-                  <dt>
-                    {site.mobile.label} {site.mobile.display}
-                  </dt>
-                  <dd>
-                    {site.office.label} {site.office.display}
-                  </dd>
-                  <dd>24 hours, 7 days a week</dd>
-                </dl>
-              </a>
-              <div className="bpanel">
-                <Brackets />
-                <p className="eyebrow accent">Our homes</p>
-                <p className="panel-figure">Four homes</p>
-                <p className="panel-note">Up to six residents each</p>
-              </div>
-            </div>
-          </div>
-          <div className="hero-foot">
-            <p className="foot-link">Adult Foster Care · Since {site.founded}</p>
-            <CTA href="#tour" label="Schedule a tour" solid cursor="Tour" />
-            <p className="foot-link right">Scroll to come in</p>
-          </div>
+          <HomeFinder homes={homes.map((h) => ({ slug: h.slug, name: h.name, town: h.city.replace(/\s+\d{5}$/, "") }))} initial="sara-rose" />
         </div>
       </section>
 

@@ -75,9 +75,6 @@ export function Masthead() {
           </ul>
         </nav>
         <div className="mast-end">
-          <a className="mast-call" href={`tel:${site.mobile.tel}`} data-cursor="Call">
-            <Swap text={site.mobile.display} />
-          </a>
           <Link className="visit" href="/contact#tour" data-cursor="Tour">
             <span aria-hidden="true">[ </span>
             <Swap text="Schedule a tour" />

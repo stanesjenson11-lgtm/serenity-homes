@@ -41,6 +41,7 @@ const p = (src: StaticImageData, alt: string): Photo => ({ src, alt });
 export { site, nav } from "./site";
 
 export const photos = {
+  saraSpring: p(saraExterior, "The Sara Rose Home in spring: a brick ranch house under tall green trees, with a wide front lawn."),
   saraFlag: p(saraFlag, "The Sara Rose Home: a brick ranch house with an American flag, a large shade tree and a green lawn."),
   careCompanions: p(careCompanions, "An older woman and a younger woman smiling together, the younger woman's hand on her shoulder."),
   careCat: p(careCat, "An older woman in bed reaching out to a cat held by a caregiver."),
