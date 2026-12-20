@@ -159,9 +159,9 @@ export function Shell({ children }: { children: React.ReactNode }) {
             .fromTo(".rail-run", { scaleY: 0 }, { scaleY: 1, ease: "none" }, 0)
             .fromTo(".rail-mark", { y: 0, rotation: 0 }, { y: () => rail.offsetHeight, rotation: 1800, ease: "none" }, 0);
           q(".row").forEach((row) => {
-            if (phone) return;
             const span = { trigger: row, start: "top bottom", end: "bottom top", scrub: true };
-            const travel = row.classList.contains("side") ? 60 : 20;
+            // phones: shorter travel, so stacked plates never run into each other
+            const travel = (row.classList.contains("side") ? 60 : 20) * (phone ? 0.4 : 1);
             gsap.fromTo(row.querySelector(".row-plate"), { y: travel }, { y: -travel, ease: "none", scrollTrigger: span });
             gsap.fromTo(
               row.querySelector(".plate-fill img"),
@@ -169,7 +169,8 @@ export function Shell({ children }: { children: React.ReactNode }) {
               { yPercent: 0, ease: "none", scrollTrigger: { trigger: row, start: "top bottom", end: "top center", scrub: true } },
             );
             const copy = row.querySelector(".row-copy");
-            if (copy) gsap.fromTo(copy, { y: 110 }, { y: -110, ease: "none", scrollTrigger: span });
+            // on phones the words sit under the photo: they trail it and settle level with it, never closing the gap
+            if (copy) gsap.fromTo(copy, { y: phone ? 28 : 110 }, { y: phone ? -travel : -110, ease: "none", scrollTrigger: span });
           });
         }
 

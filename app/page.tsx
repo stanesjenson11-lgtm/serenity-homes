@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { Bebas_Neue } from "next/font/google";
 import Link from "next/link";
 import { ContactPanel } from "@/components/ContactPanel";
 import { HomeFinder } from "@/components/HomeFinder";
@@ -6,6 +7,23 @@ import { HomeStory } from "@/components/HomeStory";
 import { TourForm } from "@/components/TourForm";
 import { Arrow, Brackets, CTA, Plate, Title } from "@/components/ui";
 import { about, founders, homes, life, photos, reasons, site, testimonials, whyIntro } from "@/lib/content";
+
+// The motto's face: tall condensed capitals, loaded on this page only.
+const motto = Bebas_Neue({ weight: "400", subsets: ["latin"] });
+// One piece per letter, so the letters can rise in one by one.
+const mottoArt = () => {
+  // real spaces between the words, so the heading's text reads "In God We Trust" to search engines
+  return site.motto.split(" ").flatMap((word, w) => [
+    w > 0 ? " " : null,
+    <span key={word} className="motto-word">
+      {[...word].map((c, i) => (
+        <span key={i} className="ch">
+          {c}
+        </span>
+      ))}
+    </span>,
+  ]);
+};
 
 const town = (city: string) => city.split(",")[0];
 
@@ -37,14 +55,16 @@ export default function Home() {
       <section id="hero" className="hero" aria-labelledby="motto">
         <div className="hero-frame">
           <div className="hero-photo">
-            <Image src={photos.saraSpring.src} alt={photos.saraSpring.alt} fill sizes="100vw" placeholder="blur" preload />
+            {/* On an upright phone the photo is wider than the screen; 75vh asks for about 1.8x its width, sharp without the 3x file. */}
+            <Image src={photos.saraSpring.src} alt={photos.saraSpring.alt} fill sizes="(max-aspect-ratio: 1/1) 75vh, 100vw" quality={60} placeholder="blur" preload />
           </div>
           <div className="hero-wash" aria-hidden="true" />
           <canvas className="contours" data-tone="ink" aria-hidden="true" />
 
           <div className="hero-copy">
-            <h1 id="motto" className="hero-title" data-words>
-              {site.motto}
+            {/* one name for screen readers, which might otherwise spell out the letter pieces */}
+            <h1 id="motto" className={`hero-title ${motto.className}`} aria-label={site.motto}>
+              {mottoArt()}
             </h1>
             <p className="hero-lead">Adult Foster Care family homes in Macomb County, Michigan, caring for seniors since {site.founded}.</p>
           </div>
