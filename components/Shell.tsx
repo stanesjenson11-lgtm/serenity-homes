@@ -75,8 +75,10 @@ export function Shell({ children }: { children: React.ReactNode }) {
 
       /* contour lines: only animate while on screen; slower and coarser on phones */
       const loops = q("canvas.contours").map((cv) => {
-        const ink = cv.getAttribute("data-tone") === "ink";
-        const draw = contours(cv as HTMLCanvasElement, ink ? "rgb(20 40 75 / 0.1)" : "rgb(240 236 220 / 0.13)", phone ? 56 : 96);
+        const tone = cv.getAttribute("data-tone");
+        // ink on white, paper on night; photo is brighter, to read over a photograph's own detail
+        const stroke = tone === "ink" ? "rgb(20 40 75 / 0.1)" : tone === "photo" ? "rgb(255 252 240 / 0.34)" : "rgb(240 236 220 / 0.13)";
+        const draw = contours(cv as HTMLCanvasElement, stroke, phone ? 56 : 96);
         let visible = false;
         let last = 0;
         const io = new IntersectionObserver(([e]) => (visible = e.isIntersecting));

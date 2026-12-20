@@ -10,12 +10,12 @@ import { getLenis, isPhone, prefersReduced, visit } from "@/lib/motion";
 gsap.registerPlugin(ScrollTrigger, SplitText, useGSAP);
 
 // Pinned scroll length of the hero, in viewport heights. Shorter on phones.
-const heroVh = () => (isPhone() ? 3 : 4);
+const heroVh = () => (isPhone() ? 2 : 2.5);
 
 /**
  * The home page's own scenes. Shared motion (reveals, seams, cursor, menu) lives in Shell.
- * The hero: the motto, and the logo's gold ring with a home inside it. On scroll the ring opens like a window
- * until the home fills the screen ("This is home").
+ * The hero: the motto carved along the foot of the screen, a Serenity home in its plate above it. On scroll the plate
+ * grows until the home fills the screen ("This is home"), carrying the words down and out as its edge passes.
  */
 export function HomeStory({ children }: { children: React.ReactNode }) {
   const root = useRef<HTMLDivElement>(null);
@@ -30,51 +30,25 @@ export function HomeStory({ children }: { children: React.ReactNode }) {
       const q = gsap.utils.selector(root);
       const one = <T extends HTMLElement = HTMLElement>(s: string) => q(s)[0] as T;
       const reduce = prefersReduced();
-      const finePointer = matchMedia("(hover: hover) and (pointer: fine)").matches;
       const off: (() => void)[] = [];
       let alive = true;
       const lenis = getLenis();
       if (first) lenis?.stop();
 
       const hero = one("#hero");
-      const tilt = one(".seal-tilt");
-      const seal = one(".seal");
-      const disc = one(".seal-disc");
-      const win = one(".hero-window");
+      const inner = one(".hero-inner");
+      const clip = one(".hero-band-clip");
 
-      /* ---------- geometry: where the ring's window sits, in the hero's own coordinates (transforms ignored) ---------- */
-      let geo: { x: number; y: number; r0: number; r1: number } | null = null;
+      /* ---------- geometry: how far the plate sits from each edge of the screen. CSS turns --o (0 to 1) into the
+         plate's clip, the photo's frame and the words' ride; see .hero-inner. Nothing here is transformed. ---------- */
       const measure = () => {
-        let x = 0;
-        let y = 0;
-        for (let el: HTMLElement | null = disc; el && el !== hero; el = el.offsetParent as HTMLElement | null) {
-          x += el.offsetLeft;
-          y += el.offsetTop;
-        }
-        const r0 = disc.offsetWidth / 2;
-        const cx = x + r0;
-        const cy = y + r0;
-        const w = win.offsetWidth;
-        const h = win.offsetHeight;
-        geo = { x: cx, y: cy, r0, r1: Math.hypot(Math.max(cx, w - cx), Math.max(cy, h - cy)) + 2 };
-        // The disc shows the very same crop of the photo as the full-screen window, so the hand-over is seamless.
-        disc.style.setProperty("--dx", `${-x}px`);
-        disc.style.setProperty("--dy", `${-y}px`);
-        disc.style.setProperty("--dw", `${w}px`);
-        disc.style.setProperty("--dh", `${h}px`);
+        const i = inner.getBoundingClientRect();
+        const c = clip.getBoundingClientRect();
+        inner.style.setProperty("--ox", `${c.left - i.left}px`);
+        inner.style.setProperty("--oy", `${c.top - i.top}px`);
+        inner.style.setProperty("--ow", `${i.right - c.right}px`);
+        inner.style.setProperty("--oh", `${i.bottom - c.bottom}px`);
       };
-      const open = { t: 0 };
-      const paint = () => {
-        if (!geo) measure();
-        const g = geo!;
-        win.style.clipPath = `circle(${g.r0 + (g.r1 - g.r0) * open.t}px at ${g.x}px ${g.y}px)`;
-      };
-      const onRefresh = () => {
-        geo = null;
-        if (!reduce) paint();
-      };
-      ScrollTrigger.addEventListener("refresh", onRefresh);
-      off.push(() => ScrollTrigger.removeEventListener("refresh", onRefresh));
 
       const words = (el: Element) =>
         gsap.from(SplitText.create(el, { type: "words", aria: "auto" }).words, {
@@ -89,75 +63,35 @@ export function HomeStory({ children }: { children: React.ReactNode }) {
       let intro: gsap.core.Timeline | undefined;
       if (!reduce) {
         measure();
-        paint();
+        ScrollTrigger.addEventListener("refreshInit", measure);
+        off.push(() => ScrollTrigger.removeEventListener("refreshInit", measure));
+
+        // The intro moves the children; the scroll below moves their containers. Never the same element,
+        // or the scroll records the pre-intro (hidden) state and restores it on the way back up.
         intro = gsap
           .timeline({ paused: true, defaults: { ease: "power3.out" } })
           .from(".masthead", { autoAlpha: 0, y: -16, duration: 0.8 }, 0)
-          .from(tilt, { y: 160, autoAlpha: 0, duration: 2, ease: "power2.out" }, 0)
-          .fromTo(".seal .halo-trace", { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 2.2, ease: "power2.inOut" }, 0.2)
-          .from(".seal-disc", { scale: 0.86, autoAlpha: 0, duration: 1.6 }, 0.7)
+          .from(".hero-band-frame", { autoAlpha: 0, scale: 1.06, duration: 1.8, ease: "power2.out" }, 0)
           .from("#hero .contours", { autoAlpha: 0, duration: 1.6 }, 0.2)
-          // The intro moves the children; the scroll below moves their containers. Never the same element,
-          // or the scroll records the pre-intro (hidden) state and restores it on the way back up.
-          .from(".identity .eyebrow", { autoAlpha: 0, duration: 0.6 }, 0.18)
-          .add(words(one(".hero-title")).play(), 0.18)
-          .from(".identity .hero-tagline, .identity .hero-lead", { autoAlpha: 0, y: 16, stagger: 0.12, duration: 1 }, 0.8)
-          .from(".panels > *", { autoAlpha: 0, y: 20, stagger: 0.12, duration: 1 }, 0.9)
-          .from(".hero-foot > *", { autoAlpha: 0, y: 20, stagger: 0.08, duration: 1 }, 1.4);
+          .add(words(one(".hero-title")).play(), 0.3)
+          .from(".hero-copy > *", { autoAlpha: 0, y: 16, stagger: 0.12, duration: 1 }, 0.9)
+          .from(".hero-caption span", { autoAlpha: 0, duration: 0.8 }, 1.2);
 
-        // The ring leans toward the cursor while the hero is at rest.
-        let tiltOn = true;
-        const rx = gsap.quickTo(tilt, "rotationX", { duration: 0.9, ease: "power3.out" });
-        const ry = gsap.quickTo(tilt, "rotationY", { duration: 0.9, ease: "power3.out" });
-        const lean = (e: PointerEvent) => {
-          if (!tiltOn) return;
-          rx((0.5 - e.clientY / innerHeight) * 12);
-          ry((e.clientX / innerWidth - 0.5) * 16);
-        };
-        if (finePointer) {
-          window.addEventListener("pointermove", lean);
-          off.push(() => window.removeEventListener("pointermove", lean));
-        }
-
-        // One pinned stage: the words leave, a caption passes, then the ring opens onto the home.
-        const H = 0.34;
+        // One pinned stage: the plate opens onto the home, then the home speaks.
         gsap
           .timeline({
             defaults: { ease: "none" },
-            scrollTrigger: {
-              trigger: hero,
-              pin: true,
-              start: "top top",
-              end: () => `+=${innerHeight * heroVh()}`,
-              scrub: 1,
-              onUpdate: (s) => {
-                const rest = s.progress < 0.02;
-                if (rest !== tiltOn) {
-                  tiltOn = rest;
-                  if (!rest) {
-                    rx(0);
-                    ry(0);
-                  }
-                }
-              },
-            },
+            scrollTrigger: { trigger: hero, pin: true, start: "top top", end: () => `+=${innerHeight * heroVh()}`, scrub: 1 },
           })
-          .to(".identity", { y: -60, autoAlpha: 0, duration: 0.07 }, 0)
-          .to(".panels", { x: 80, autoAlpha: 0, duration: 0.07 }, 0)
-          .to(".hero-foot", { y: 40, autoAlpha: 0, duration: 0.05 }, 0)
-          .fromTo(".cap-title", { yPercent: 40, autoAlpha: 0 }, { yPercent: 0, autoAlpha: 1, duration: 0.08 }, 0.07)
-          .fromTo(".cap-body", { y: 30, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.08 }, 0.11)
-          .to(".hero-caption > *", { y: -30, autoAlpha: 0, duration: 0.06, stagger: 0.01 }, 0.27)
-          // The hand-over: the full-screen window replaces the disc at exactly the same size and crop.
-          .set(disc, { autoAlpha: 0 }, H)
-          .set(win, { autoAlpha: 1 }, H)
-          .to(open, { t: 1, duration: 0.3, ease: "power2.in", onUpdate: paint }, H)
-          .to(seal, { scale: 4.5, duration: 0.3, ease: "power2.in" }, H)
-          .to(".scene", { autoAlpha: 0, duration: 0.08 }, H + 0.2)
-          .to("#hero .contours", { autoAlpha: 0, duration: 0.15 }, H)
-          .fromTo(".hero-window img", { scale: 1.18 }, { scale: 1, duration: 0.36, ease: "power2.out" }, H)
-          .fromTo(".hero-shade", { opacity: 0 }, { opacity: 1, duration: 0.1 }, H + 0.28)
-          .fromTo(".inside-ui > *", { y: 50, autoAlpha: 0 }, { y: 0, autoAlpha: 1, stagger: 0.04, duration: 0.1 }, H + 0.34)
+          .to(".hero-caption", { autoAlpha: 0, duration: 0.04 }, 0)
+          .fromTo(inner, { "--o": 0 }, { "--o": 1, duration: 0.5, ease: "power2.inOut" }, 0)
+          .fromTo(".hero-band-frame img", { scale: 1.12 }, { scale: 1, duration: 0.55, ease: "power2.out" }, 0)
+          // Not at 0: a tween there records the intro's hidden start and restores it on every refresh.
+          // The page's own lines need no fade; the opening photograph covers them.
+          .to(".hero-band-clip .contours", { autoAlpha: 0, duration: 0.15 }, 0.3)
+          .set(".hero-inside", { autoAlpha: 1 }, 0.45)
+          .fromTo(".hero-shade", { opacity: 0 }, { opacity: 1, duration: 0.12 }, 0.45)
+          .fromTo(".inside-ui > *", { y: 50, autoAlpha: 0 }, { y: 0, autoAlpha: 1, stagger: 0.05, duration: 0.14 }, 0.55)
           .to({}, { duration: 0 }, 1);
 
         /* ---------- why families choose us: a pinned horizontal run, on screens wide enough for it ---------- */
@@ -206,7 +140,7 @@ export function HomeStory({ children }: { children: React.ReactNode }) {
             scaleX: (i) => (i === 1 ? progress.v : 1),
           });
         const creep = gsap.to(progress, { v: 0.7, duration: 3, ease: "power1.out", onUpdate: fill });
-        const img = one<HTMLImageElement>(".seal-disc img");
+        const img = one<HTMLImageElement>(".hero-band img");
         const loaded = new Promise((r) => (img.complete ? r(0) : img.addEventListener("load", r, { once: true })));
         const ready = Promise.race([
           Promise.all([document.fonts.ready, new Promise((r) => setTimeout(r, reduce ? 200 : 1000)), loaded]),

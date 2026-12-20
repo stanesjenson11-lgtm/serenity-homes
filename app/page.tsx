@@ -1,7 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ContactPanel } from "@/components/ContactPanel";
-import { Halo } from "@/components/Halo";
 import { HomeStory } from "@/components/HomeStory";
 import { TourForm } from "@/components/TourForm";
 import { Arrow, Brackets, CTA, Plate, Title } from "@/components/ui";
@@ -33,12 +32,43 @@ export default function Home() {
         </div>
       </div>
 
-      {/* THE MOTTO: the hero, then the ring opens like a window onto a Serenity home. */}
+      {/* THE MOTTO, carved along the foot of the first screen, under a Serenity home in its plate.
+          On scroll the home grows to fill the screen and carries the words down with it ("This is home"). */}
       <section id="hero" className="hero" aria-labelledby="motto">
         <canvas className="contours" data-tone="ink" aria-hidden="true" />
 
-        <div className="hero-window">
-          <Image src={photos.saraFlag.src} alt={photos.saraFlag.alt} fill sizes="100vw" placeholder="blur" preload />
+        <div className="hero-inner">
+          <h1 id="motto" className="display hero-title" data-words>
+            <span className="motto-line">In God</span>{" "}
+            <span className="motto-line">
+              We Trust<span className="accent">.</span>
+            </span>
+          </h1>
+          <figure className="hero-band">
+            <div className="hero-band-clip">
+              <div className="hero-band-frame">
+                <Image src={photos.saraFlag.src} alt={photos.saraFlag.alt} fill sizes="100vw" placeholder="blur" preload />
+              </div>
+              {/* the page's contour lines run on across the photograph, in a light tone */}
+              <canvas className="contours" data-tone="photo" aria-hidden="true" />
+            </div>
+            <figcaption className="hero-caption">
+              <span>The Sara Rose Home, one of four Adult Foster Care homes in Macomb County</span>
+            </figcaption>
+          </figure>
+          <div className="hero-copy">
+            <p className="hero-tagline">{site.tagline}</p>
+            <div className="hero-actions">
+              <CTA href="#tour" label="Schedule a tour" solid cursor="Tour" />
+              <a className="text-link" href={`tel:${site.office.tel}`} data-cursor="Call">
+                Call {site.office.display}
+              </a>
+            </div>
+          </div>
+        </div>
+
+        {/* What the home shows once it fills the screen. Only while moving: at rest the next section follows. */}
+        <div className="hero-inside">
           <span className="hero-shade" aria-hidden="true" />
           <div className="inside-ui dark">
             <p className="display">
@@ -52,67 +82,6 @@ export default function Home() {
                 <Arrow />
               </Link>
             </div>
-          </div>
-        </div>
-
-        <div className="hero-caption" aria-hidden="true">
-          <p className="display cap-title">
-            Care for those <br />
-            who once <br />
-            cared for us<span className="accent">.</span>
-          </p>
-          <p className="cap-body">{founders}</p>
-        </div>
-
-        <div className="scene" aria-hidden="true">
-          <div className="seal-tilt">
-            <div className="seal">
-              <div className="seal-disc">
-                <div className="seal-disc-img">
-                  <Image src={photos.saraFlag.src} alt="" fill sizes="100vw" placeholder="blur" preload />
-                </div>
-              </div>
-              <Halo id="halo-hero" className="seal-ring" />
-            </div>
-          </div>
-        </div>
-
-        <div className="hero-ui">
-          <div className="hero-mid">
-            <div className="identity">
-              <p className="eyebrow muted">{site.name} · Macomb County, Michigan</p>
-              <h1 id="motto" className="display hero-title" data-words>
-                {site.motto}
-              </h1>
-              <p className="hero-tagline">{site.tagline}</p>
-              <p className="hero-lead">Adult Foster Care family homes, caring for seniors since {site.founded}.</p>
-            </div>
-            <div className="panels">
-              <a className="bpanel panel-link" href={`tel:${site.mobile.tel}`} data-cursor="Call">
-                <Brackets />
-                <p className="eyebrow accent">Any hour</p>
-                <dl>
-                  <dt>
-                    {site.mobile.label} {site.mobile.display}
-                  </dt>
-                  <dd>
-                    {site.office.label} {site.office.display}
-                  </dd>
-                  <dd>24 hours, 7 days a week</dd>
-                </dl>
-              </a>
-              <div className="bpanel">
-                <Brackets />
-                <p className="eyebrow accent">Our homes</p>
-                <p className="panel-figure">Four homes</p>
-                <p className="panel-note">Up to six residents each</p>
-              </div>
-            </div>
-          </div>
-          <div className="hero-foot">
-            <p className="foot-link">Adult Foster Care · Since {site.founded}</p>
-            <CTA href="#tour" label="Schedule a tour" solid cursor="Tour" />
-            <p className="foot-link right">Scroll to come in</p>
           </div>
         </div>
       </section>

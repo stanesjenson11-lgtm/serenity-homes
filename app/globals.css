@@ -1,3 +1,14 @@
+/* Hallmark · shape: kept · genre: editorial · theme: brand · redesign: full · job: book · hero: ledge · nav: kept · footer: kept · imagery: photographs · signature: the motto carved along the foot of the first screen, the home in its plate opening above it
+ * axes: light/condensed/halo · posture: restrained · contrast: pass · fold: pass · v2.0.0 */
+/* Hallmark · pre-emit critique: P4 H5 E4 S5 R4 V4 · weakest: E, the stepped plate and a one-line motto must hold from 375 to 1920; measured at five sizes, still and moving */
+/* Hallmark · hero-review: fix · 5 findings · 4 resolved 1 partial (the crop still shows a strip of the neighbour's siding at the right edge) */
+/* Hallmark · dropped the gold ring and its round photograph · the owner asked for the centre image to go */
+/* Hallmark · dropped "Care for those who once cared for us." · the scroll caption was a fourth message between the motto and the home; it still heads the services page */
+/* Hallmark · dropped "Scroll to come in" · 66 names a scroll cue; the plate opening on scroll says it */
+/* Hallmark · dismissed F3 · .display sets text-wrap: balance for every display head, and the motto's two phone lines are set by hand */
+/* Hallmark · reworded "In God We Trust" to "In God We Trust." · every display head on this site ends on the accent full stop */
+/* Hallmark · dropped 586-453-803324, halo-hero · the Any hour panel went: the office number is now the hero's call link and the hours stay in Who we are; the ring's mask id went with the ring */
+/* Hallmark · reworded "Adult Foster Care family homes, caring for seniors since 2021." to "The Sara Rose Home, one of four Adult Foster Care homes in Macomb County" · 58 allows the hero one sentence, so the facts became the photograph's caption */
 /* Serenity Homes, in the Compassion Worship Center system: white and night navy, with the logo's halo yellow.
    Blue marks things on white; halo marks them on night. Sun, the logo's own gold, only ever draws the ring. */
 :root {
@@ -35,6 +46,7 @@ html {
   color: var(--ink);
   font-family: var(--font-sans), system-ui, sans-serif;
   font-size: 100%;
+  overflow-x: clip;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
@@ -265,78 +277,99 @@ html:not(.js) .veil { display: none; }
 main { position: relative; z-index: var(--z-section); background: var(--white); }
 section { position: relative; }
 
-/* ---------- 1 · hero: the motto, and the ring that opens onto a home ---------- */
+/* ---------- 1 · hero: the motto carved along the foot, a home in its plate above it ---------- */
 .hero {
-  --sw: min(64vh, 40vw);  /* the ring's width; its window circle hangs a little below the ring's own box */
   position: relative;
-  height: 100vh;
   height: 100svh;
   overflow: hidden;
   background: var(--white);
+  container-type: inline-size; /* the motto is sized to the screen's width, scrollbar excluded */
 }
 .contours { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-.scene {
-  position: absolute;
-  inset: 0;
+.hero-inner {
+  /* --o: how far the plate has opened onto the screen (0 at rest, 1 filling it), driven by HomeStory.
+     --ox --oy --ow --oh: the plate's distance from each edge of the screen, measured by HomeStory; unset when still. */
+  --o: 0;
+  --step: 3.25rem; /* the plate's stepped foot, where its caption sits */
+  --notch: 44%;    /* where the step begins, across the plate */
+  --slant: 2;      /* the step's run, in steps */
+  --measure: min(100cqw - 2 * var(--g), 1520px);
+  position: relative;
+  height: 100%;
   display: grid;
-  place-items: center;
-  perspective: 1800px;
-  pointer-events: none;
+  grid-template-rows: minmax(0, 1fr) auto auto;
+  grid-template-areas: "band" "motto" "copy";
+  row-gap: clamp(1rem, 2.4svh, 1.75rem);
+  padding: calc(var(--g) + 4.5rem) max(var(--g), (100cqw - 1520px) / 2) var(--g);
 }
-.seal-tilt { margin-bottom: calc(var(--sw) * 0.195); transform-style: preserve-3d; }
-.seal { position: relative; width: var(--sw); aspect-ratio: 268 / 204; }
-.seal-ring { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; }
-/* The ring's window: centre 49.8% across and 67.2% down the ring's box, radius 44.5% of its width. */
-.seal-disc {
-  position: absolute;
-  left: 5.3%;
-  top: calc(67.2% - var(--sw) * 0.445);
-  width: 89%;
-  aspect-ratio: 1;
-  border-radius: 50%;
-  overflow: hidden;
+.hero-band { grid-area: band; position: relative; z-index: 2; display: flex; flex-direction: column; min-height: 0; }
+.hero-band-clip {
+  --s: calc(var(--step) * (1 - var(--o)));
+  --l: calc(var(--ox, 0px) * -1 * var(--o));
+  --t: calc(var(--oy, 0px) * -1 * var(--o));
+  --r: calc(100% + var(--ow, 0px) * var(--o));
+  --b: calc(100% + var(--oh, 0px) * var(--o));
+  position: relative;
+  flex: 1;
+  min-height: 0;
   background: var(--line-light);
+  clip-path: polygon(var(--l) var(--t), var(--r) var(--t), var(--r) calc(var(--b) - var(--s)), calc(var(--notch) + var(--s) * var(--slant)) calc(var(--b) - var(--s)), var(--notch) var(--b), var(--l) var(--b));
 }
-.seal-disc-img { position: absolute; left: var(--dx, 0); top: var(--dy, 0); width: var(--dw, 100%); height: var(--dh, 100%); }
-.seal-disc-img img, .hero-window img { object-fit: cover; transform: scale(1.18); }
-.hero-window { position: absolute; inset: 0; opacity: 0; visibility: hidden; }
+/* The photograph's frame is the plate at rest and grows with it, so every screen shows the house in the plate. */
+.hero-band-frame { position: absolute; top: var(--t); right: calc(100% - var(--r)); bottom: calc(100% - var(--b)); left: var(--l); }
+.hero-band-frame img { object-fit: cover; transform-origin: 30% 60%; } /* any zoom leans away from the neighbour's siding */
+html:not(.moving) .hero-band-frame img { transform: scale(1.1); }
+/* sized to the whole screen once measured, so its lines meet the page's own lines at the plate's edge */
+.hero-band-clip .contours { inset: auto; top: calc(var(--oy, 0px) * -1); left: calc(var(--ox, 0px) * -1); width: calc(100% + var(--ox, 0px) + var(--ow, 0px)); height: calc(100% + var(--oy, 0px) + var(--oh, 0px)); }
+/* the caption is a halo tab that fills the plate's step exactly: what this place is, in plain words */
+.hero-caption {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: var(--notch);
+  height: var(--step);
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding: 0 1rem 0 calc(var(--step) * var(--slant) + 1rem);
+  background: var(--halo);
+  clip-path: polygon(calc(var(--step) * var(--slant)) 0, 100% 0, 100% 100%, 0 100%);
+  font-size: 0.9375rem;
+  font-weight: 500;
+  line-height: 1.3;
+  color: var(--ink);
+  text-align: right;
+  text-wrap: balance;
+}
+.hero-copy, .hero-title { position: relative; z-index: 1; translate: 0 calc(var(--oh, 0px) * var(--o)); } /* they ride the plate's foot down */
+.hero-copy { grid-area: copy; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem 2.5rem; }
+.hero-tagline { font-family: var(--font-script), cursive; font-size: clamp(1.6rem, 2.4vw, 2.5rem); line-height: 1.2; color: var(--blue); }
+.hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 2rem; }
+.hero-title {
+  --k: 6.42;  /* the motto's width in ems, set in one line (measured 6.36) */
+  grid-area: motto;
+  font-size: calc(var(--measure) / var(--k));
+  line-height: 1;
+  letter-spacing: 0;
+  overflow-wrap: break-word;
+  min-width: 0;
+}
+
+.hero-title .accent:has(> div) { margin-left: -0.05em; } /* split into words, the T loses its kern with the full stop */
+
+.hero-inside { position: absolute; inset: 0; z-index: 3; pointer-events: none; visibility: hidden; }
+.hero-inside a { pointer-events: auto; }
 .hero-shade { position: absolute; inset: 0; background: linear-gradient(to top, color-mix(in oklch, var(--ink) 80%, transparent), color-mix(in oklch, var(--ink) 30%, transparent) 70%); opacity: 0; }
 .inside-ui { position: absolute; z-index: 1; left: var(--g); right: var(--g); bottom: var(--g); display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 2rem; background: none; }
-.inside-ui .display { font-size: var(--t-display); }
+.inside-ui .display { font-size: var(--t-display); line-height: 1; }
 .inside-side { display: grid; gap: 1rem; justify-items: start; }
+/* at rest (reduced motion, or no script) the hero ends with the motto and the next section follows */
+html:not(.moving) .hero-inside { display: none; }
 
-.hero-ui {
-  position: absolute;
-  inset: 0;
-  z-index: 2;
-  display: flex;
-  flex-direction: column;
-  padding: calc(var(--g) + 4rem) var(--g) var(--g);
-  pointer-events: none;
-}
-.hero-ui a, .hero-ui button { pointer-events: auto; }
-.hero-mid { flex: 1; display: flex; align-items: center; justify-content: space-between; gap: 2rem; }
-.identity { max-width: min(30rem, calc(50vw - var(--sw) / 2 - var(--g) - 1.5rem)); } /* never under the ring */
-.hero-title { font-size: var(--t-impact); margin: 0.9rem 0 1.25rem; max-width: 5.2em; }
-.hero-tagline { font-family: var(--font-script), cursive; font-size: clamp(1.45rem, 2.1vw, 2.1rem); line-height: 1.2; color: var(--blue); margin-bottom: 1.25rem; }
-.hero-lead { max-width: 24rem; font-size: var(--t-lead); line-height: 1.45; text-wrap: pretty; }
-.panel-link { display: block; transition: color 0.25s; }
-.panel-link:hover { color: var(--accent); }
-.panels { width: 14.5rem; display: grid; gap: 2rem; }
-.hero-foot { display: grid; grid-template-columns: 1fr auto 1fr; align-items: end; gap: 2rem; }
-.foot-link { font-size: 0.875rem; font-weight: 500; text-transform: uppercase; }
-.foot-link.right { justify-self: end; color: var(--muted); }
-
-.hero-caption { position: absolute; inset: 0; pointer-events: none; visibility: hidden; }
-.hero-caption > * { visibility: hidden; }
-.cap-title { position: absolute; left: var(--g); top: 50%; translate: 0 -50%; font-size: var(--t-display); }
-.cap-body { position: absolute; right: var(--g); bottom: calc(var(--g) * 2); max-width: 24rem; font-size: var(--t-lead); line-height: 1.45; text-wrap: pretty; }
-.moving .hero-caption { visibility: visible; }
-
-/* iOS Safari collapses its toolbar mid-pin: pinned sections stand 100lvh tall and lay out in the top 100svh. */
+/* iOS Safari collapses its toolbar mid-pin: the pinned hero stands 100lvh tall and lays out in the top 100svh. */
 @supports (height: 1lvh) {
   .hero { height: 100lvh; }
-  .scene, .hero-ui, .hero-caption, .hero-window { inset: 0 0 auto; height: 100svh; }
+  .hero-inner, .hero-inside { inset: 0 0 auto; height: 100svh; }
 }
 
 /* pixel-dissolve seam at the top of a section */
@@ -594,37 +627,20 @@ html:not(.js) .voice { grid-area: auto; opacity: 1; visibility: visible; transfo
 }
 @media (max-width: 1024px) {
   .service-cards { grid-template-columns: 1fr 1fr; }
-  .hero { --sw: min(34vh, 60vw); --sw: min(34svh, 60vw); }
-  .hero-mid { align-items: flex-start; }
-  .identity { max-width: none; }
-  .hero-title { font-size: clamp(2.8rem, 11vw, 5rem); margin-bottom: 0.9rem; max-width: none; }
-  .scene { padding-top: 38vh; padding-top: 38svh; }
-  .cap-title { top: 18vh; top: 18svh; translate: none; }
+  .hero-inner { --step: 3.5rem; --notch: 28%; } /* a deeper step: the caption may take two lines */
   .min-text { flex-direction: column; align-items: start; gap: 0.75rem; }
   .voices { grid-template-columns: minmax(0, 1fr); min-height: 0; }
   .voice-list { margin-top: 0; max-width: 24rem; }
   .who-body, .story-cols { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 640px) {
-  /* hero: words up top, the ring in the lower half, the button at the foot */
-  .hero { --sw: min(30vh, 72vw); --sw: min(30svh, 72vw); }
-  .scene { padding-top: 40vh; padding-top: 40svh; }
-  .hero-mid { flex-direction: column; justify-content: flex-start; gap: 1rem; }
-  .hero-title { font-size: min(11vw, 5.4vh); font-size: min(11vw, 5.4svh); margin: 0.6rem 0 0.5rem; }
-  .hero-tagline { font-size: 1.25rem; margin-bottom: 0.4rem; }
-  .hero-lead { font-size: clamp(0.85rem, 2.3vh, 1rem); font-size: clamp(0.85rem, 2.3svh, 1rem); }
-  .panels { width: 100%; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
-  .panels .bpanel { padding: 0.7rem 0.8rem 0.8rem; }
-  .panels .eyebrow { margin-bottom: 0.45rem; font-size: 0.65rem; }
-  .panels dt, .panels dd { font-size: 0.68rem; }
-  .panels .panel-figure { font-size: 1.5rem; }
-  .panel-note { margin-top: 0.3rem; font-size: 0.62rem; }
-  .hero-foot { grid-template-columns: 1fr 1fr; grid-template-areas: "l r" "c c"; gap: 0.5rem 1rem; }
-  .hero-foot .foot-link { grid-area: l; font-size: 0.65rem; }
-  .hero-foot .foot-link.right { grid-area: r; }
-  .hero-foot .cta { grid-area: c; }
-  .cap-title { top: 20vh; top: 20svh; translate: none; font-size: clamp(2.2rem, 10vw, 2.8rem); }
-  .cap-body { left: var(--g); }
+  /* hero: the motto in two lines, the button across the screen */
+  .motto-line { display: block; }
+  .hero-title { --k: 3.86; font-size: min(var(--measure) / var(--k), 11.5svh); } /* the longer line, "We Trust.", measured 3.80 */
+  .hero-tagline { font-size: 1.5rem; }
+  .hero-actions { width: 100%; justify-content: space-between; }
+  .hero-inner { --notch: 0%; --slant: 1; }
+  .hero-caption { font-size: 0.875rem; }
   .life-inner { padding-top: 0; }
   .life-head { position: static; text-align: left; max-width: none; padding: calc(var(--g) + 4rem) var(--g) 2.5rem; }
   .rail { display: none; }
@@ -664,6 +680,14 @@ html:not(.js) .voice { grid-area: auto; opacity: 1; visibility: visible; transfo
   .footer-head h2 { font-size: 2.6rem; }
   .footer-info { line-height: 1.55; }
 }
+@media (max-width: 400px) {
+  .hero-inner { --step: 4.25rem; } /* three lines of caption on the narrowest phones */
+}
+/* a phone on its side: the motto gives the photograph room */
+@media (orientation: landscape) and (max-height: 560px) {
+  .hero-title { font-size: min(var(--measure) / var(--k), 20svh); }
+  .hero-caption { display: none; }
+}
 /* a short phone cannot hold the footer in one screen: it scrolls in like any section instead of being revealed */
 @media (max-width: 640px) and (max-height: 720px) {
   .footer { height: auto; clip-path: none; }
@@ -675,8 +699,3 @@ html:not(.js) .voice { grid-area: auto; opacity: 1; visibility: visible; transfo
 @media (prefers-reduced-motion: reduce) {
   .swap-row span, .plate-fill, .cta-flood, .voice { transition: none; }
 }
-.still .hero-caption { display: none; }
-.still .hero { height: auto; }
-.still .scene, .still .hero-ui { height: 100vh; height: 100svh; }
-.still .hero-window { position: relative; inset: auto; height: 100vh; height: 100svh; margin-top: 100vh; margin-top: 100svh; opacity: 1; visibility: visible; }
-.still .hero-shade { opacity: 1; }
